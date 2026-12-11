@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ご来店受付システム</title>
+  <style>
+    :root {
+      --primary: #d97706;
+      --primary-hover: #b45309;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --text: #1e293b;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background-color: var(--bg);
+      color: var(--text);
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 24px;
+    }
+
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--card);
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      font-size: 20px;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 16px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 14px;
+      font-size: 18px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+    }
+
+    /* 大人・子ども人数入力用レイアウト */
+    .guest-counts {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .count-box {
+      background: #f8fafc;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      text-align: center;
+    }
+
+    .count-box-label {
+      font-size: 14px;
+      font-weight: bold;
+      color: #475569;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .count-control {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-circle {
+      width: 44px;
+      height: 44px;
+      font-size: 22px;
+      font-weight: bold;
+      border: none;
+      border-radius: 50%;
+      background-color: #e2e8f0;
+      cursor: pointer;
+    }
+
+    .btn-circle:active {
+      background-color: #cbd5e1;
+    }
+
+    .count-display {
+      font-size: 22px;
+      font-weight: bold;
+      min-width: 54px;
+      text-align: center;
+    }
+
+    /* オプション選択ボタン（車椅子・ベビーカー・ベビーチェア） */
+    .option-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+
+    .option-row:last-child {
+      border-bottom: none;
+    }
+
+    .option-title {
+      font-weight: bold;
+      font-size: 16px;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toggle-option input {
+      display: none;
+    }
+
+    .toggle-option span {
+      display: inline-block;
+      min-width: 76px;
+      text-align: center;
+      padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 15px;
+      cursor: pointer;
+      transition: 0.2s;
+      background-color: #fff;
+    }
+
+    .toggle-option input:checked + span {
+      background-color: #fef3c7;
+      border-color: var(--primary);
+      color: var(--primary-hover);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 16px;
+      font-size: 20px;
+      font-weight: bold;
+      color: white;
+      background-color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--primary-hover);
+    }
+
+    /* 待ちリスト側のスタイル */
+    .summary {
+      background: #fef3c7;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: bold;
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .wait-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      max-height: 460px;
+      overflow-y: auto;
+    }
+
+    .wait-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 10px;
+      gap: 12px;
+    }
+
+    .wait-info strong {
+      font-size: 18px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .wait-info span {
+      font-size: 14px;
+      color: #64748b;
+      display: block;
+    }
+
+    .badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .badge {
+      background-color: #ffedd5;
+      color: #9a3412;
+      border: 1px solid #fdba74;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .wait-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn-guide {
+      padding: 8px 12px;
+      background-color: #10b981;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-cancel {
+      padding: 8px 12px;
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ご来店受付</h1>
+
+  <div class="container">
+    <!-- 左側：受付入力フォーム -->
+    <div class="panel">
+      <h2>新規受付登録</h2>
+      <form id="receptionForm">
+        <div class="form-group">
+          <label for="customerName">お名前（カタカナ）</label>
+          <input type="text" id="customerName" placeholder="例：ヤマダ" required>
+        </div>
+
+        <div class="form-group">
+          <label>人数</label>
+          <div class="guest-counts">
+            <div class="count-box">
+              <span class="count-box-label">大人</span>
+              <div class="count-control">
+                <button type="button" class="btn-circle" onclick="changeAdultCount(-1)">−</button>
+                <span class="count-display" id="adultCount">2名</span>
+                <button type="button" class="btn-circle" onclick="changeAdultCount(1)">＋</button>
+              </div>
+            </div>
+            <div class="count-box">
+              <span class="count-box-label">子ども</span>
+              <div class="count-control">
+                <button type="button" class="btn-circle" onclick="changeChildCount(-1)">−</button>
+                <span class="count-display" id="childCount">0名</span>
+                <button type="button" class="btn-circle" onclick="changeChildCount(1)">＋</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>ご案内時のご要望・設備</label>
+
+          <div class="option-row">
+            <span class="option-title">車椅子</span>
+            <div class="toggle-group">
+              <label class="toggle-option">
+                <input type="radio" name="wheelchair" value="なし" checked>
+                <span>なし</span>
+              </label>
+              <label class="toggle-option">
+                <input type="radio" name="wheelchair" value="あり">
+                <span>あり</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span class="option-title">ベビーカー</span>
+            <div class="toggle-group">
+              <label class="toggle-option">
+                <input type="radio" name="stroller" value="なし" checked>
+                <span>なし</span>
+              </label>
+              <label class="toggle-option">
+                <input type="radio" name="stroller" value="あり">
+                <span>あり</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="option-row">
+            <span class="option-title">ベビーチェア</span>
+            <div class="toggle-group">
+              <label class="toggle-option">
+                <input type="radio" name="babyChair" value="不要" checked>
+                <span>不要</span>
+              </label>
+              <label class="toggle-option">
+                <input type="radio" name="babyChair" value="必要">
+                <span>必要</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit">受付を完了する</button>
+      </form>
+    </div>
+
+    <!-- 右側：現在の待ち状況 -->
+    <div class="panel">
+      <h2>現在の待ち状況</h2>
+      <div class="summary">
+        <span>現在の待ち組数：<span id="totalGroups">0</span> 組</span>
+        <span>目安待ち時間：約 <span id="estWaitTime">0</span> 分</span>
+      </div>
+      <ul class="wait-list" id="waitList">
+        <!-- ここに受付データが入ります -->
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    let adultCount = 2;
+    let childCount = 0;
+    let ticketNumber = 1;
+    let waitingList = [];
+
+    function changeAdultCount(delta) {
+      // 大人は最低1名（子どもだけで来店するケースがなければ1名以上が安全）
+      adultCount = Math.max(1, Math.min(20, adultCount + delta));
+      document.getElementById('adultCount').textContent = `${adultCount}名`;
+    }
+
+    function changeChildCount(delta) {
+      childCount = Math.max(0, Math.min(20, childCount + delta));
+      document.getElementById('childCount').textContent = `${childCount}名`;
+    }
+
+    document.getElementById('receptionForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      
+      const nameInput = document.getElementById('customerName');
+      const wheelchair = document.querySelector('input[name="wheelchair"]:checked').value;
+      const stroller = document.querySelector('input[name="stroller"]:checked').value;
+      const babyChair = document.querySelector('input[name="babyChair"]:checked').value;
+
+      const now = new Date();
+      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      const newGuest = {
+        id: ticketNumber++,
+        name: nameInput.value.trim(),
+        adults: adultCount,
+        children: childCount,
+        wheelchair: wheelchair,
+        stroller: stroller,
+        babyChair: babyChair,
+        time: timeStr
+      };
+
+      waitingList.push(newGuest);
+      
+      // フォームのリセット
+      nameInput.value = '';
+      adultCount = 2;
+      childCount = 0;
+      document.getElementById('adultCount').textContent = '2名';
+      document.getElementById('childCount').textContent = '0名';
+      document.querySelector('input[name="wheelchair"][value="なし"]').checked = true;
+      document.querySelector('input[name="stroller"][value="なし"]').checked = true;
+      document.querySelector('input[name="babyChair"][value="不要"]').checked = true;
+
+      renderList();
+    });
+
+    function removeGuest(id) {
+      waitingList = waitingList.filter(item => item.id !== id);
+      renderList();
+    }
+
+    function renderList() {
+      const listEl = document.getElementById('waitList');
+      listEl.innerHTML = '';
+
+      waitingList.forEach(guest => {
+        const totalCount = guest.adults + guest.children;
+        const countDetail = guest.children > 0 
+          ? `計${totalCount}名（大人${guest.adults}・子ども${guest.children}）`
+          : `大人${guest.adults}名`;
+
+        // 「あり」「必要」が選択された項目だけバッジを生成
+        const badges = [];
+        if (guest.wheelchair === 'あり') badges.push('車椅子あり');
+        if (guest.stroller === 'あり') badges.push('ベビーカーあり');
+        if (guest.babyChair === '必要') badges.push('ベビーチェア必要');
+
+        const badgeHtml = badges.length > 0
+          ? `<div class="badge-list">${badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>`
+          : '';
+
+        const li = document.createElement('li');
+        li.className = 'wait-item';
+        li.innerHTML = `
+          <div class="wait-info">
+            <strong>No.${guest.id} ${escapeHtml(guest.name)} 様（${countDetail}）</strong>
+            <span>受付時間：${guest.time}</span>
+            ${badgeHtml}
+          </div>
+          <div class="wait-actions">
+            <button class="btn-guide" onclick="removeGuest(${guest.id})">案内済</button>
+            <button class="btn-cancel" onclick="removeGuest(${guest.id})">取消</button>
+          </div>
+        `;
+        listEl.appendChild(li);
+      });
+
+      document.getElementById('totalGroups').textContent = waitingList.length;
+      document.getElementById('estWaitTime').textContent = waitingList.length * 10;
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, function(m) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' }[m];
+      });
+    }
+  </script>
+</body>
+</html>
