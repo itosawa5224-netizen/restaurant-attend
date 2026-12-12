@@ -131,6 +131,13 @@
       text-align: center;
     }
 
+    .space-box {
+      background-color: #ffffff;
+      padding: 12px;
+      border-radius: 8px;
+      text-align: center;
+    }
+
     /* オプション選択ボタン（車椅子・ベビーカー・ベビーチェア） */
     .option-row {
       display: flex;
@@ -282,7 +289,7 @@
 </head>
 <body>
 
-  <h1>ご来店受付</h1>
+  <h1>いらっしゃいませ</h1>
 
   <div class="container">
     <!-- 左側：受付入力フォーム -->
@@ -305,12 +312,21 @@
                 <button type="button" class="btn-circle" onclick="changeAdultCount(1)">＋</button>
               </div>
             </div>
+            <div class="space-box">　</div>
             <div class="count-box">
               <span class="count-box-label">子ども</span>
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeChildCount(-1)">−</button>
                 <span class="count-display" id="childCount">0名</span>
                 <button type="button" class="btn-circle" onclick="changeChildCount(1)">＋</button>
+              </div>
+            </div>
+            <div class="count-box">
+              <span class="count-box-label">乳児</span>
+              <div class="count-control">
+                <button type="button" class="btn-circle" onclick="changeBabyCount(-1)">−</button>
+                <span class="count-display" id="babyCount">0名</span>
+                <button type="button" class="btn-circle" onclick="changeBabyCount(1)">＋</button>
               </div>
             </div>
           </div>
@@ -382,6 +398,7 @@
   <script>
     let adultCount = 2;
     let childCount = 0;
+    let babyCount = 0;
     let ticketNumber = 1;
     let waitingList = [];
 
@@ -394,6 +411,11 @@
     function changeChildCount(delta) {
       childCount = Math.max(0, Math.min(20, childCount + delta));
       document.getElementById('childCount').textContent = `${childCount}名`;
+    }
+
+    function changeBabyCount(delta) {
+      babyCount = Math.max(0, Math.min(20, babyCount + delta));
+      document.getElementById('babyCount').textContent = `${babyCount}名`;
     }
 
     document.getElementById('receptionForm').addEventListener('submit', function(e) {
@@ -412,6 +434,7 @@
         name: nameInput.value.trim(),
         adults: adultCount,
         children: childCount,
+        baby: babyCount,
         wheelchair: wheelchair,
         stroller: stroller,
         babyChair: babyChair,
@@ -424,8 +447,10 @@
       nameInput.value = '';
       adultCount = 2;
       childCount = 0;
+      babyCount = 0;
       document.getElementById('adultCount').textContent = '2名';
       document.getElementById('childCount').textContent = '0名';
+      document.getElementById('babyCount').textContent = '0名';
       document.querySelector('input[name="wheelchair"][value="なし"]').checked = true;
       document.querySelector('input[name="stroller"][value="なし"]').checked = true;
       document.querySelector('input[name="babyChair"][value="不要"]').checked = true;
@@ -466,6 +491,8 @@
             <span>受付時間：${guest.time}</span>
             ${badgeHtml}
           </div>
+
+        
           <div class="wait-actions">
             <button class="btn-guide" onclick="removeGuest(${guest.id})">案内済</button>
             <button class="btn-cancel" onclick="removeGuest(${guest.id})">取消</button>
