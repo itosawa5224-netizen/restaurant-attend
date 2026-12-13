@@ -294,7 +294,8 @@
   <div class="container">
     <!-- 左側：受付入力フォーム -->
     <div class="panel">
-      <h2>新規受付登録</h2>
+      <h2>お客様情報入力</h2>
+      <!-- ここにaction属性・method属性を入れるP.133 -->
       <form id="receptionForm">
         <div class="form-group">
           <label for="customerName">お名前（カタカナ）</label>
@@ -314,7 +315,7 @@
             </div>
             <div class="space-box">　</div>
             <div class="count-box">
-              <span class="count-box-label">子ども</span>
+              <span class="count-box-label">幼児</span>
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeChildCount(-1)">−</button>
                 <span class="count-display" id="childCount">0名</span>
@@ -333,53 +334,45 @@
         </div>
 
         <div class="form-group">
-          <label>ご案内時のご要望・設備</label>
+          <label>備考</label>
 
           <div class="option-row">
             <span class="option-title">車椅子</span>
             <div class="toggle-group">
               <label class="toggle-option">
-                <input type="radio" name="wheelchair" value="なし" checked>
-                <span>なし</span>
-              </label>
-              <label class="toggle-option">
-                <input type="radio" name="wheelchair" value="あり">
+                <input type="checkbox" id="hasWheelchair" name="" value="true" >
                 <span>あり</span>
               </label>
             </div>
           </div>
 
-          <div class="option-row">
-            <span class="option-title">ベビーカー</span>
-            <div class="toggle-group">
-              <label class="toggle-option">
-                <input type="radio" name="stroller" value="なし" checked>
-                <span>なし</span>
-              </label>
-              <label class="toggle-option">
-                <input type="radio" name="stroller" value="あり">
-                <span>あり</span>
-              </label>
+          <div id="kids-option" style>
+            <div class="option-row">
+              <span class="option-title">ベビーカー</span>
+              <div class="toggle-group">
+                <label class="toggle-option">
+                  <input type="checkbox" id="hasStroller" value="あり">
+                  <span>あり</span>
+                </label>
+              </div>
             </div>
-          </div>
 
-          <div class="option-row">
-            <span class="option-title">ベビーチェア</span>
-            <div class="toggle-group">
-              <label class="toggle-option">
-                <input type="radio" name="babyChair" value="不要" checked>
-                <span>不要</span>
-              </label>
-              <label class="toggle-option">
-                <input type="radio" name="babyChair" value="必要">
-                <span>必要</span>
-              </label>
+            <div class="option-row">
+              <span class="option-title">ベビーチェアのご利用</span>
+              <div class="toggle-group">
+                <label class="toggle-option">
+                  <input type="checkbox" id="hasBabyChair" value="要">
+                  <span>利用する</span>
+                </label>
+              </div>
             </div>
-          </div>
+          </div>  
+
         </div>
 
         <button type="submit" class="btn-submit">受付を完了する</button>
       </form>
+
     </div>
 
     <!-- 右側：現在の待ち状況 -->
@@ -422,9 +415,9 @@
       e.preventDefault();
       
       const nameInput = document.getElementById('customerName');
-      const wheelchair = document.querySelector('input[name="wheelchair"]:checked').value;
-      const stroller = document.querySelector('input[name="stroller"]:checked').value;
-      const babyChair = document.querySelector('input[name="babyChair"]:checked').value;
+      const wheelchair = document.getElementById('hasWheelchair').checked;
+      const stroller = document.getElementById('hasStroller').checked;
+      const babyChair = document.getElementById('hasBabyChair').checked;
 
       const now = new Date();
       const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -451,9 +444,9 @@
       document.getElementById('adultCount').textContent = '2名';
       document.getElementById('childCount').textContent = '0名';
       document.getElementById('babyCount').textContent = '0名';
-      document.querySelector('input[name="wheelchair"][value="なし"]').checked = true;
-      document.querySelector('input[name="stroller"][value="なし"]').checked = true;
-      document.querySelector('input[name="babyChair"][value="不要"]').checked = true;
+      document.getElementById('hasWheelchair').checked = false;
+      document.getElementById('hasStroller').checked = false;
+      document.getElementById('hasBabyChair').checked = false;
 
       renderList();
     });
@@ -475,9 +468,9 @@
 
         // 「あり」「必要」が選択された項目だけバッジを生成
         const badges = [];
-        if (guest.wheelchair === 'あり') badges.push('車椅子あり');
-        if (guest.stroller === 'あり') badges.push('ベビーカーあり');
-        if (guest.babyChair === '必要') badges.push('ベビーチェア必要');
+        if (guest.wheelchair) badges.push('車椅子あり');
+        if (guest.stroller) badges.push('ベビーカーあり');
+        if (guest.babyChair) badges.push('ベビーチェア必要');
 
         const badgeHtml = badges.length > 0
           ? `<div class="badge-list">${badges.map(b => `<span class="badge">${b}</span>`).join('')}</div>`
