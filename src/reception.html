@@ -79,6 +79,14 @@
       border-radius: 8px;
     }
 
+    .error-message {
+      color: #ef4444;
+      font-size: 13px;
+      font-weight: bold;
+      margin-top: 4px;
+      display: none;
+    }
+
     /* 大人・子ども人数入力用レイアウト */
     .guest-counts {
       display: grid;
@@ -300,6 +308,7 @@
         <div class="form-group">
           <label for="customerName">お名前（カタカナ）</label>
           <input type="text" id="customerName" placeholder="例：ヤマダ" required>
+          <div id="nameError" class="error-message">お名前は全角カタカナで入力してください。</div>
         </div>
 
         <div class="form-group">
@@ -429,20 +438,69 @@
       updateKidsOptionsVisibility(); // ★追加
     }
 
+        // 全角カタカナバリデーション関数
+    function isValidKatakana(str) {
+      const katakanaRegex = /^[ァ-ヶー\s　]+$/;
+      return str.length > 0 && katakanaRegex.test(str);
+    }
+
+    function validateNameInput() {
+      const nameInput = document.getElementById('customerName');
+      const errorEl = document.getElementById('nameError');
+      const val = nameInput.value.trim();
+
+      if (val === '' || isValidKatakana(val)) {
+        errorEl.style.display = 'none';
+      } else {
+        errorEl.style.display = 'block';
+      }
+    }
+
+    const customerNameEl = document.getElementById('customerName');
+
+    // 日本語変換開始時：エラーを一時非表示にしてフラグを立てる
+    customerNameEl.addEventListener('compositionstart', function() {
+      isComposing = true;
+      document.getElementById('nameError').style.display = 'none';
+    });
+
+    // 日本語変換確定時：フラグを下ろしてからチェックを実行
+    customerNameEl.addEventListener('compositionend', function() {
+      isComposing = false;
+      validateNameInput();
+    });
+
+    // 通常の入力時（英数字の直接入力や削除など）：変換中でなければチェックを実行
+    customerNameEl.addEventListener('input', function() {
+      if (!isComposing) {
+        validateNameInput();
+      }
+    });
+
     document.getElementById('receptionForm').addEventListener('submit', function(e) {
       e.preventDefault();
       
       const nameInput = document.getElementById('customerName');
+      const nameValue = nameInput.value.trim();
+      const errorEl = document.getElementById('nameError');
+
+      if (!isValidKatakana(nameValue)) {
+        errorEl.style.display = 'block';
+        nameInput.focus();
+        return;
+      }
+      errorEl.style.display = 'none';
+
       const wheelchair = document.getElementById('hasWheelchair').checked;
       const stroller = document.getElementById('hasStroller').checked;
       const babyChair = document.getElementById('hasBabyChair').checked;
 
       const now = new Date();
-      const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+      const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
 
       const newGuest = {
         id: ticketNumber++,
-        name: nameInput.value.trim(),
+        name: nameValue,
         adults: adultCount,
         children: childCount,
         baby: babyCount,
@@ -473,6 +531,10 @@
     function removeGuest(id) {
       waitingList = waitingList.filter(item => item.id !== id);
       renderList();
+    }
+
+    function completeGuide(id) {
+      removeGuest(id);
     }
 
     function renderList() {
