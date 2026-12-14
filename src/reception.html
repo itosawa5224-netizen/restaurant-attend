@@ -346,7 +346,7 @@
             </div>
           </div>
 
-          <div id="kids-option" style>
+          <div id="kids-option" style="display: none;">
             <div class="option-row">
               <span class="option-title">ベビーカー</span>
               <div class="toggle-group">
@@ -401,14 +401,32 @@
       document.getElementById('adultCount').textContent = `${adultCount}名`;
     }
 
+// 幼児・乳児の合計人数に応じて備考欄を出し分けする関数
+    function updateKidsOptionsVisibility() {
+      const kidsOptions = document.getElementById('kids-option');
+      const hasKids = (childCount + babyCount) >= 1;
+
+      if (hasKids) {
+        kidsOptions.style.display = 'block'; // 1名以上なら表示
+      } else {
+        kidsOptions.style.display = 'none';  // 0名なら非表示
+        // 非表示になるときにチェック状態も「なし／不要」に戻しておくと安全です
+        document.getElementById('hasStroller').checked = false;
+        document.getElementById('hasBabyChair').checked = false;
+        
+      }
+    }
+
     function changeChildCount(delta) {
       childCount = Math.max(0, Math.min(20, childCount + delta));
       document.getElementById('childCount').textContent = `${childCount}名`;
+      updateKidsOptionsVisibility(); // ★追加
     }
 
     function changeBabyCount(delta) {
       babyCount = Math.max(0, Math.min(20, babyCount + delta));
       document.getElementById('babyCount').textContent = `${babyCount}名`;
+      updateKidsOptionsVisibility(); // ★追加
     }
 
     document.getElementById('receptionForm').addEventListener('submit', function(e) {
@@ -447,6 +465,7 @@
       document.getElementById('hasWheelchair').checked = false;
       document.getElementById('hasStroller').checked = false;
       document.getElementById('hasBabyChair').checked = false;
+      document.getElementById('kids-option').style.display = 'none';
 
       renderList();
     });
