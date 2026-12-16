@@ -323,17 +323,17 @@
         <div class="form-group">
           <label for="customerName">お名前（カタカナ）</label>
           <input type="text" id="customerName" placeholder="例：ヤマダ" required>
-          <div id="nameError" class="error-message">お名前は全角カタカナで入力してください。</div>
+          <div id="nameError" class="error-message">※エラー：全角カタカナで入力してください。</div>
         </div>
 
         <div class="form-group">
           <label>人数</label>
           <div class="guest-counts">
             <div class="count-box">
-              <span class="count-box-label">大人</span>
+              <span class="count-box-label">大人 (小学生以上)</span>
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeAdultCount(-1)">−</button>
-                <span class="count-display" id="adultCount">2名</span>
+                <span class="count-display" id="adultCount">1名</span>
                 <button type="button" class="btn-circle" onclick="changeAdultCount(1)">＋</button>
               </div>
             </div>
@@ -412,7 +412,7 @@
   </div>
 
   <script>
-    let adultCount = 2;
+    let adultCount = 1;
     let childCount = 0;
     let babyCount = 0;
     let ticketNumber = 1;
@@ -526,10 +526,10 @@
 
       // フォームのリセット
       nameInput.value = '';
-      adultCount = 2;
+      adultCount = 1;
       childCount = 0;
       babyCount = 0;
-      document.getElementById('adultCount').textContent = '2名';
+      document.getElementById('adultCount').textContent = '1名';
       document.getElementById('childCount').textContent = '0名';
       document.getElementById('babyCount').textContent = '0名';
       document.getElementById('hasWheelchair').checked = false;
@@ -555,15 +555,17 @@
 
       waitingList.forEach(guest => {
         const totalCount = guest.adults + guest.children + guest.baby;
-        const countDetail = (guest.children > 0 || guest.baby > 0)
-          ? '計' + totalCount + '名（大人' + guest.adults + '・幼児' + guest.children + '・乳児' + guest.baby + '）'
-          : '大人' + guest.adults + '名';
+        const countDetail = (guest.children > 0 && guest.baby > 0)
+          ? '計' + totalCount + '名【大人' + guest.adults + '・幼児' + guest.children + '・乳児' + guest.baby + '】'
+          : (guest.children > 0) ? '計' + totalCount + '名【大人' + guest.adults + '・幼児' + guest.children + '・ ー  】'
+          : (guest.baby > 0) ?  '計' + totalCount + '名【大人' + guest.adults + '・ ー ・乳児' + guest.baby + '】'
+          : '計' + totalCount + '名【大人' + guest.adults + '】'
 
         // 「あり」「必要」が選択された項目だけバッジを生成
         const badges = [];
         if (guest.wheelchair) badges.push('車椅子あり');
         if (guest.stroller) badges.push('ベビーカーあり');
-        if (guest.babyChair) badges.push('ベビーチェア必要');
+        if (guest.babyChair) badges.push('ベビーチェア利用');
 
         const badgeHtml = '<div class="badge-list">' + badges.map(b => '<span class="badge">' + b + '</span>').join('') + '</div>';
 
