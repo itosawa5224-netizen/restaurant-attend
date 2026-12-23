@@ -205,6 +205,25 @@
       animation: pulse 2s infinite;
     }
 
+    .guest-card.status-guided {
+      border-left-color: #596678;
+      background-color: #f8fafc79;
+      opacity: 0.85;
+    }
+    .guest-card.status-canceled {
+      border-left-color: var(--danger);
+      background-color: #fef2f26f;
+      opacity: 0.75;
+    }
+    .status-guided-badge {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+    .status-canceled-badge {
+      background-color: #ffe2e2;
+      color: var(--danger);
+    }
+
     @keyframes pulse {
       0%, 100% { opacity: 1; }
       50% { opacity: 0.7; }
@@ -550,7 +569,7 @@
       }
     ];
 
-    let currentFilter = "ALL";
+    let currentFilter = "allWaiting";
     let pendingCancelId = null;
 
     // タブ切り替え処理
@@ -650,17 +669,15 @@
       // アクティブな待機客（WAITING または CALLING）のみ抽出
       const activeGuests = guests.filter(g => g.status === "WAITING" || g.status === "CALLING");
       const callingCount = activeGuests.filter(g => g.status === "CALLING").length;
-      const totalPeople = activeGuests.reduce((sum, g) => sum + g.adults + g.children + g.baby, 0);
-
+      
       // サマリー更新
       document.getElementById("totalGroups").textContent = activeGuests.length;
       document.getElementById("callingGroups").textContent = callingCount;
 
-      // フィルター適用
-      const displayGuests = activeGuests.filter(g => {
-        if (currentFilter === "ALL") return true;
-        return g.status === currentFilter;
-      });
+      // フィルター適用（allWaiting: 待機中＋呼出中 / allRecepted: 当日受付すべて）
+      const displayGuests = (currentFilter === "allRecepted")
+        ? guests
+        : activeGuests;
 
       if (displayGuests.length === 0) {
         container.innerHTML = `<div class="empty-state">現在該当する待機中のお客様はいません。</div>`;
@@ -671,6 +688,16 @@
         const total = guest.adults + guest.children + guest.baby;
         const elapsed = getElapsedMinutes(guest.createdAt);
         const isCalling = guest.status === "CALLING";
+
+      const statusMeta = {
+        WAITING:  { label: "待機中",   cardClass: "",                badgeClass: "status-waiting" },
+        CALLING:  { label: "呼び出し中", cardClass: "status-calling",  badgeClass: "status-calling-badge" },
+        GUIDED:   { label: "案内済み", cardClass: "status-guided",   badgeClass: "status-guided-badge" },
+        CANCELED: { label: "取消済み", cardClass: "status-canceled", badgeClass: "status-canceled-badge" }
+      };
+      const meta = statusMeta[guest.status] || statusMeta.WAITING;
+      const isFinished = guest.status === "GUIDED" || guest.status === "CANCELED";
+
 
         // 待ち時間に応じた強調クラス
         let elapsedClass = "elapsed-time";
@@ -689,11 +716,11 @@
         if (guest.babyChair) badges.push("ベビーチェア利用");
 
         return `
-          <div class="guest-card ${isCalling ? "status-calling" : ""}" data-id="${guest.id}" data-status="${guest.status}">
+          <div class="guest-card ${meta.cardClass}" data-id="${guest.id}" data-status="${guest.status}">
             <div class="ticket-col">
               <span class="ticket-no">No.${guest.id}</span>
-              <span class="status-badge ${isCalling ? "status-calling-badge" : "status-waiting"}">
-                ${isCalling ? "呼び出し中" : "待機中"}
+              <span class="status-badge ${meta.badgeClass}">
+                ${meta.label}
               </span>
             </div>
 
@@ -714,13 +741,13 @@
             </div>
 
             <div class="action-col">
-              <button type="button" class="btn-action btn-guide" onclick="markAsGuided(${guest.id})">
+              <button type="button" class="btn-action btn-guide" onclick="markAsGuided(${guest.id})" ${isFinished ? "disabled" : ""}>
                 案内済み
               </button>
-              <button type="button" class="btn-action btn-call ${isCalling ? "is-calling" : ""}" onclick="toggleCalling(${guest.id})">
+              <button type="button" class="btn-action btn-call ${isCalling ? "is-calling" : ""}" onclick="toggleCalling(${guest.id})" ${isFinished ? "disabled" : ""}>
                 ${isCalling ? "待機へ戻す" : "呼び出し中"}
               </button>
-              <button type="button" class="btn-action btn-cancel" onclick="openCancelModal(${guest.id})">
+              <button type="button" class="btn-action btn-cancel" onclick="openCancelModal(${guest.id})" ${isFinished ? "disabled" : ""}>
                 取消
               </button>
             </div>
