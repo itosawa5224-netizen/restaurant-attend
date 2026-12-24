@@ -322,7 +322,7 @@
       <form id="receptionForm" novalidate>
         <div class="form-group">
           <label for="customerName">お名前（カタカナ）</label>
-          <input type="text" id="customerName" placeholder="例：ヤマダ" required>
+          <input type="text" id="customerName" name="customerName" placeholder="例：ヤマダ" required>
           <div id="nameError" class="error-message">※エラー：全角カタカナで入力してください。</div>
         </div>
 
@@ -334,6 +334,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeAdultCount(-1)">−</button>
                 <span class="count-display" id="adultCount">1名</span>
+                 <input type="hidden" name="adultCount" id="adultCountInput" value="1"> 
                 <button type="button" class="btn-circle" onclick="changeAdultCount(1)">＋</button>
               </div>
             </div>
@@ -343,6 +344,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeChildCount(-1)">−</button>
                 <span class="count-display" id="childCount">0名</span>
+                <input type="hidden" name="childCount" id="childCountInput" value="0">
                 <button type="button" class="btn-circle" onclick="changeChildCount(1)">＋</button>
               </div>
             </div>
@@ -351,6 +353,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeBabyCount(-1)">−</button>
                 <span class="count-display" id="babyCount">0名</span>
+                 <input type="hidden" name="babyCount" id="babyCountInput" value="0">
                 <button type="button" class="btn-circle" onclick="changeBabyCount(1)">＋</button>
               </div>
             </div>
@@ -364,7 +367,7 @@
             <span class="option-title">車椅子</span>
             <div class="toggle-group">
               <label class="toggle-option">
-                <input type="checkbox" id="hasWheelchair" name="" value="true" >
+                <input type="checkbox" id="hasWheelchair" name="hasWheelchair" value="true" >
                 <span>あり</span>
               </label>
             </div>
@@ -375,7 +378,7 @@
               <span class="option-title">ベビーカー</span>
               <div class="toggle-group">
                 <label class="toggle-option">
-                  <input type="checkbox" id="hasStroller" value="あり">
+                  <input type="checkbox" id="hasStroller" name="hasStroller" value="true">
                   <span>あり</span>
                 </label>
               </div>
@@ -385,7 +388,7 @@
               <span class="option-title">ベビーチェアのご利用</span>
               <div class="toggle-group">
                 <label class="toggle-option">
-                  <input type="checkbox" id="hasBabyChair" value="要">
+                  <input type="checkbox" id="hasBabyChair" name="hasBabyChair" value="true">
                   <span>利用する</span>
                 </label>
               </div>
