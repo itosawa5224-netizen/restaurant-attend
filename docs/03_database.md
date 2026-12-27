@@ -29,9 +29,11 @@ erDiagram
         int customer_status_id FK "顧客ステータスID"
         string name_kana "名前（カナ）"
         int adult_count "大人人数"
-        int child_count "子ども人数"
-        boolean has_stroller "ベビーカー有無"
+        int child_count "幼児人数"
+        int baby_count "乳児人数"
         boolean has_wheelchair "車椅子有無"
+        boolean has_stroller "ベビーカー有無"
+        boolean has_babychair "べビーチェア要否"
         datetime check_in_at "受付時間"
     }
 
@@ -66,4 +68,3 @@ erDiagram
 
 ### テーブル定義？
 -->
-
