@@ -669,18 +669,19 @@
       // アクティブな待機客（WAITING または CALLING）のみ抽出
       const activeGuests = guests.filter(g => g.status === "WAITING" || g.status === "CALLING");
       const callingCount = activeGuests.filter(g => g.status === "CALLING").length;
+      const finishedGuests = guests.filter(g => g.status === "GUIDED" || g.status === "CANCELED");
       
       // サマリー更新
       document.getElementById("totalGroups").textContent = activeGuests.length;
       document.getElementById("callingGroups").textContent = callingCount;
 
-      // フィルター適用（allWaiting: 待機中＋呼出中 / allRecepted: 当日受付すべて）
+      // フィルター適用（allWaiting: 待機中＋呼出中 / allRecepted: 案内済み＋取消済み）
       const displayGuests = (currentFilter === "allRecepted")
-        ? guests
+        ? finishedGuests
         : activeGuests;
 
       if (displayGuests.length === 0) {
-        container.innerHTML = `<div class="empty-state">現在該当する待機中のお客様はいません。</div>`;
+        container.innerHTML = `<div class="empty-state">現在該当するお客様はいません。</div>`;
         return;
       }
 
@@ -731,7 +732,7 @@
               </div>
               <div class="time-info">
                 <span>受付時刻：${formatTime(guest.createdAt)}</span>
-                <span class="${elapsedClass}">待ち時間：約 ${elapsed} 分経過</span>
+                ${!isFinished ? `<span class="${elapsedClass}">待ち時間：約 ${elapsed} 分経過</span>` : ""}
               </div>
               ${badges.length > 0 ? `
                 <div class="badge-list">
@@ -740,17 +741,19 @@
               ` : ""}
             </div>
 
+            ${!isFinished ? `
             <div class="action-col">
-              <button type="button" class="btn-action btn-guide" onclick="markAsGuided(${guest.id})" ${isFinished ? "disabled" : ""}>
+              <button type="button" class="btn-action btn-guide" onclick="markAsGuided(${guest.id})">
                 案内済み
               </button>
-              <button type="button" class="btn-action btn-call ${isCalling ? "is-calling" : ""}" onclick="toggleCalling(${guest.id})" ${isFinished ? "disabled" : ""}>
+              <button type="button" class="btn-action btn-call ${isCalling ? "is-calling" : ""}" onclick="toggleCalling(${guest.id})">
                 ${isCalling ? "待機へ戻す" : "呼び出し中"}
               </button>
-              <button type="button" class="btn-action btn-cancel" onclick="openCancelModal(${guest.id})" ${isFinished ? "disabled" : ""}>
+              <button type="button" class="btn-action btn-cancel" onclick="openCancelModal(${guest.id})">
                 取消
               </button>
             </div>
+            ` : ""}
           </div>
         `;
       }).join("");
