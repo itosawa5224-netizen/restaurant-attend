@@ -291,13 +291,13 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-    
+    /* 「取消ボタン」：今後実装予定
     .wait-actions {
       display: flex;
       gap: 8px;
       flex-shrink: 0;
     }
-    
+    */
     .btn-cancel {
       padding: 6px 12px;
       background-color: #ef4444;
@@ -584,11 +584,13 @@
             '<strong>No.' + guest.id + ' ' + escapeHtml(guest.name) + ' 様</strong>' +
             '<span class="guest-count-text">' + countDetail + '</span>' +
             badgeHtml +
-          '</div>' +
+          '</div>' 
+          /* 「取消ボタン」： 今後実装予定
+          +
           '<div class="wait-actions">' +
             '<button class="btn-cancel" onclick="removeGuest(' + guest.id + ')">取消</button>' +
           '</div>';
-          
+          */
         listEl.appendChild(li);
       });
 
