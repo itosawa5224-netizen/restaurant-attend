@@ -291,13 +291,13 @@
       border-radius: 999px;
       white-space: nowrap;
     }
-
+    /* 「取消ボタン」：今後実装予定
     .wait-actions {
       display: flex;
       gap: 8px;
       flex-shrink: 0;
     }
-
+    */
     .btn-cancel {
       padding: 6px 12px;
       background-color: #ef4444;
@@ -334,7 +334,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeAdultCount(-1)">−</button>
                 <span class="count-display" id="adultCount">1名</span>
-                 <input type="hidden" name="adultCount" id="adultCountInput" value="1"> 
+                 <input type="hidden" id="adultCountInput" name="adultCount" value="1"> 
                 <button type="button" class="btn-circle" onclick="changeAdultCount(1)">＋</button>
               </div>
             </div>
@@ -344,7 +344,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeChildCount(-1)">−</button>
                 <span class="count-display" id="childCount">0名</span>
-                <input type="hidden" name="childCount" id="childCountInput" value="0">
+                <input type="hidden" id="childCountInput" name="childCount" value="0">
                 <button type="button" class="btn-circle" onclick="changeChildCount(1)">＋</button>
               </div>
             </div>
@@ -353,7 +353,7 @@
               <div class="count-control">
                 <button type="button" class="btn-circle" onclick="changeBabyCount(-1)">−</button>
                 <span class="count-display" id="babyCount">0名</span>
-                 <input type="hidden" name="babyCount" id="babyCountInput" value="0">
+                 <input type="hidden" id="babyCountInput" name="babyCount" value="0">
                 <button type="button" class="btn-circle" onclick="changeBabyCount(1)">＋</button>
               </div>
             </div>
@@ -420,11 +420,13 @@
     let babyCount = 0;
     let ticketNumber = 1;
     let waitingList = [];
+    let isComposing = false;
 
     function changeAdultCount(delta) {
       // 大人は最低1名
       adultCount = Math.max(1, Math.min(20, adultCount + delta));
       document.getElementById('adultCount').textContent = `${adultCount}名`;
+      document.getElementById('adultCountInput').value = adultCount;
     }
 
     // 幼児・乳児の合計人数に応じて備考欄を出し分けする関数
@@ -443,13 +445,15 @@
 
     function changeChildCount(delta) {
       childCount = Math.max(0, Math.min(20, childCount + delta));
-      document.getElementById('childCount').textContent = childCount + '名';
+      document.getElementById('childCount').textContent = `${childCount}名`;
+      document.getElementById('childCountInput').value = childCount;
       updateKidsOptionsVisibility();
     }
 
     function changeBabyCount(delta) {
       babyCount = Math.max(0, Math.min(20, babyCount + delta));
-      document.getElementById('babyCount').textContent = babyCount + '名';
+      document.getElementById('babyCount').textContent = `${babyCount}名`;
+      document.getElementById('babyCountInput').value = babyCount;
       updateKidsOptionsVisibility();
     }
 
@@ -559,9 +563,9 @@
       waitingList.forEach(guest => {
         const totalCount = guest.adults + guest.children + guest.baby;
         const countDetail = (guest.children > 0 && guest.baby > 0)
-          ? '計' + totalCount + '名【大人' + guest.adults + '・幼児' + guest.children + '・乳児' + guest.baby + '】'
-          : (guest.children > 0) ? '計' + totalCount + '名【大人' + guest.adults + '・幼児' + guest.children + '・ ー  】'
-          : (guest.baby > 0) ?  '計' + totalCount + '名【大人' + guest.adults + '・ ー ・乳児' + guest.baby + '】'
+          ? '計' + totalCount + '名【大人' + guest.adults + ' / 幼児' + guest.children + ' / 乳児' + guest.baby + '】'
+          : (guest.children > 0) ? '計' + totalCount + '名【大人' + guest.adults + ' / 幼児' + guest.children + ' / ー  】'
+          : (guest.baby > 0) ?  '計' + totalCount + '名【大人' + guest.adults + ' / ー / 乳児' + guest.baby + '】'
           : '計' + totalCount + '名【大人' + guest.adults + '】'
 
         // 「あり」「必要」が選択された項目だけバッジを生成
@@ -580,10 +584,13 @@
             '<strong>No.' + guest.id + ' ' + escapeHtml(guest.name) + ' 様</strong>' +
             '<span class="guest-count-text">' + countDetail + '</span>' +
             badgeHtml +
-          '</div>' +
+          '</div>' 
+          /* 「取消ボタン」： 今後実装予定
+          +
           '<div class="wait-actions">' +
             '<button class="btn-cancel" onclick="removeGuest(' + guest.id + ')">取消</button>' +
           '</div>';
+          */
         listEl.appendChild(li);
       });
 
